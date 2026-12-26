@@ -206,11 +206,13 @@ def client_ip_text(scope) -> str:
     return str(address) if address is not None else "unknown"
 
 
-# The endpoints Jellyfin (its tuner and ffmpeg) and the player use without a
+# The endpoints Jellyfin or Plex (its tuner and ffmpeg) and the player use without a
 # password: the playlist, the guide, channel and Multi-View audio streams, and
 # the signed relay. /healthz stays reachable for monitoring.
 _PLAYBACK_PATH_RE = re.compile(
     r"^/(?:playlist\.m3u|epg\.xml|substream\.m3u8|resource|chunk(?:\.(?:ts|mp4|aac|vtt))?)$"
+    r"|^/(?:discover\.json|device\.xml|lineup\.json|lineup_status\.json|lineup\.post|plex/epg\.xml)$"
+    r"|^/auto/"
     r"|^/stream/"
     r"|^/multiview/[^/]+/audio[-/]"
 )

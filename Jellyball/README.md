@@ -176,6 +176,15 @@ Michigan Wolverines football is `ncaaf_130`, men's basketball is
 
 ---
 
+## Plex setup
+
+Jellyball also acts as an HDHomeRun tuner, so Plex needs no bridge. Add
+`http://<jellyball-host>:8000` as the tuner and
+`http://<jellyball-host>:8000/plex/epg.xml` as the XMLTV guide. Steps, limits
+and troubleshooting: [docs/PLEX.md](../docs/PLEX.md).
+
+---
+
 ## Multi-View
 
 A Multi-View channel composites 2 (side-by-side) or 4 (2x2 grid) existing
@@ -333,6 +342,12 @@ below, commented out at its default.
 | `JELLYFIN_API_KEY` | *(empty)* | API key used to trigger Jellyfin's Refresh Guide task |
 | `JELLYFIN_TASK_ID` | *(empty)* | "Refresh Guide Data" task ID (auto-detected if blank) |
 | `JELLYFIN_AUTO_REFRESH_MIN_INTERVAL` | `600` | Minimum seconds between automatic guide-refresh triggers |
+
+### Plex
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `PLEX_TUNER_COUNT` | `4` | Channels Plex may play or record at once (one ffmpeg remux each) |
 
 ### Alerts
 

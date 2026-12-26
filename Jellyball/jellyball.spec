@@ -180,6 +180,7 @@ hiddenimports = [
     "stream_language",
     "diaglog",
     "routes_stream",
+    "plex_tuner",
     "routes_api",
     "routes_dashboard",
     # Feature-lane routers and their schema migrations (empty until a lane

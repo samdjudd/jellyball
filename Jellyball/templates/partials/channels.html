@@ -78,6 +78,11 @@
         <div class="feed-item"><label>M3U Tuner Playlist URL (Click to copy)</label><input type="text" readonly value="{{ base_url }}/playlist.m3u" onclick="copyToClipboard(this.value, 'Playlist URL copied!')" aria-label="Copy M3U playlist URL"></div>
         <div class="feed-item"><label>XMLTV EPG Guide URL (Click to copy)</label><input type="text" readonly value="{{ base_url }}/epg.xml" onclick="copyToClipboard(this.value, 'EPG URL copied!')" aria-label="Copy XMLTV EPG URL"></div>
     </div>
+    <h3 style="color: var(--accent-text); margin: 1rem 0 0.5rem;">Plex Integration Endpoints</h3>
+    <div class="feed-box">
+        <div class="feed-item"><label>HDHomeRun Tuner Address (Click to copy)</label><input type="text" readonly value="{{ base_url }}" onclick="copyToClipboard(this.value, 'Tuner address copied!')" aria-label="Copy Plex tuner address"></div>
+        <div class="feed-item"><label>Plex XMLTV Guide URL (Click to copy)</label><input type="text" readonly value="{{ base_url }}/plex/epg.xml" onclick="copyToClipboard(this.value, 'Plex guide URL copied!')" aria-label="Copy Plex guide URL"></div>
+    </div>
 </div>
 <div class="card catalog-card" id="catalog-section">
     <h3>Sports Catalog</h3>

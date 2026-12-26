@@ -37,6 +37,15 @@ PUBLIC_BY_DESIGN = {
     "/multiview/{channel_id}/audio/{audio_index}.m3u8",
     "/multiview/{channel_id}/audio-{audio_index}/seg/{seq}.ts",
     "/multiview/{channel_id}/audio/{audio_index}/seg/{seq}.ts",
+    # The HDHomeRun tuner: Plex has no way to send credentials to one. It
+    # exposes what the playlist, guide and /stream already do.
+    "/discover.json",
+    "/device.xml",
+    "/lineup.json",
+    "/lineup_status.json",
+    "/lineup.post",
+    "/plex/epg.xml",
+    "/auto/v{number}",
     # The SAMPLE-AES shim relay: protected by a signed URL, not a password.
     "/sample_aes/chunk",
     "/sample_aes/resource",

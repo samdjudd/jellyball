@@ -381,7 +381,7 @@ def _internal_base_url() -> str:
     host = (os.getenv("JELLYBALL_HOST") or "127.0.0.1").strip()
     if host in ("", "0.0.0.0", "::", "[::]", "localhost"):
         host = "127.0.0.1"
-    return f"http://{host}:{config.PORT}"
+    return f"{config._server_scheme()}://{host}:{config.PORT}"
 
 
 def _multiview_input_url(team_id: str) -> str:

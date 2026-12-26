@@ -94,6 +94,9 @@ class E2EToolWrapperTests(unittest.TestCase):
         # enough post-failover playback to confirm the session stays on B.
         self._run_tool("e2e_failover.py", "--seconds", "20", "--kill-at", "8", timeout=120)
 
+    def test_e2e_failover_through_the_plex_tuner(self) -> None:
+        self._run_tool("e2e_failover.py", "--plex", "--seconds", "20", "--kill-at", "8", timeout=120)
+
     def test_e2e_multiview(self) -> None:
         # Shortened from the script's default (40s); the audio switch fires
         # at seconds/2 and the script keeps checking for a while afterward,

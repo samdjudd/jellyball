@@ -5,7 +5,7 @@ including the tvguide.com EPG fetch and Multi-View programme composition.
 import time
 import urllib.parse
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 import httpx
 from fastapi import APIRouter, Request
@@ -550,13 +550,19 @@ def _multiview_programmes(
 
 @router.api_route("/epg.xml", methods=["GET", "HEAD"], response_class=PlainTextResponse)
 async def generate_xmltv(request: Request = None):
+    return await render_xmltv()
+
+
+async def render_xmltv(guide_id: Callable[[str, str], str] = lambda key, tvg_id: tvg_id) -> str:
+    """The XMLTV guide. `guide_id(key, tvg_id)` picks each channel's id in it;
+    key is the channel id, or the tvg-id of a Multi-View audio channel."""
     now_utc = datetime.now(timezone.utc)
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<tv>']
 
     for team_id, data in stream_state.items():
         if not _channel_listed(data):
             continue
-        channel_id = _channel_tvg_id(team_id, data)
+        channel_id = guide_id(team_id, _channel_tvg_id(team_id, data))
         name_esc = _xml_text(data["name"])
         logo = _channel_logo_url(data)
         icon_tag = f'\n    <icon src="{_xml_attr(logo)}" />' if logo else ""
@@ -564,7 +570,7 @@ async def generate_xmltv(request: Request = None):
         xml.append(f'    <display-name>{name_esc}</display-name>{icon_tag}')
         xml.append('  </channel>')
         for audio_id, audio_name, _ in _multiview_audio_channels(team_id, data):
-            xml.append(f'  <channel id="{_xml_attr(audio_id)}">')
+            xml.append(f'  <channel id="{_xml_attr(guide_id(audio_id, audio_id))}">')
             xml.append(f'    <display-name>{_xml_text(audio_name)}</display-name>{icon_tag}')
             xml.append('  </channel>')
 
@@ -575,7 +581,7 @@ async def generate_xmltv(request: Request = None):
     for team_id, data in stream_state.items():
         if not _channel_listed(data):
             continue
-        channel_id = _channel_tvg_id(team_id, data)
+        channel_id = guide_id(team_id, _channel_tvg_id(team_id, data))
 
         if data.get("type") == "multiview":
             main_programmes, audio_programmes = _multiview_programmes(
@@ -583,7 +589,7 @@ async def generate_xmltv(request: Request = None):
             )
             xml.extend(_programme_xml_lines(channel_id, main_programmes))
             for audio_id, programmes in audio_programmes.items():
-                xml.extend(_programme_xml_lines(audio_id, programmes))
+                xml.extend(_programme_xml_lines(guide_id(audio_id, audio_id), programmes))
         else:
             programmes = _channel_programmes(team_id, data, guide_start, guide_end, tvguide_schedules)
             xml.extend(_programme_xml_lines(channel_id, programmes))

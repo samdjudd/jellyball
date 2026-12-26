@@ -92,6 +92,7 @@ import diaglog
 import network_games
 import provider_settings
 import epg
+import plex_tuner
 from tunables import _load_tunable_overrides
 import routes_stream
 import routes_api
@@ -344,9 +345,11 @@ async def lifespan(app: FastAPI):
     stream_state.clear()
 
 def _is_expected_slow_request(scope) -> bool:
-    """A channel playlist's first request waits for the session to start (up to
+    """A channel playlist's (or Plex tune's) first request waits for the session to start (up to
     STREAM_STARTUP_TIMEOUT); that's normal, not worth a warning each time."""
     path = scope.get("path") or ""
+    if path.startswith("/auto/"):
+        return True
     return path.endswith(".m3u8") and (path.startswith("/stream/") or path.startswith("/multiview/"))
 
 
@@ -507,6 +510,7 @@ app.include_router(routes_api.router)
 app.include_router(routes_stream.router)
 app.include_router(legacy_proxy.router)
 app.include_router(epg.router)
+app.include_router(plex_tuner.router)
 app.include_router(routes_dashboard.router)
 # Included last, so a lane can never shadow an established route.
 for _lane_router in (
