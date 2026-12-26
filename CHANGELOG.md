@@ -5,18 +5,6 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
-### Added
-
-- Plex support without a bridge: Jellyball answers as an HDHomeRun tuner
-  (`/discover.json`, `/lineup.json`, `/auto/v<number>`) with a matching guide
-  at `/plex/epg.xml`. Channel numbers are saved, so Plex's mapping survives
-  restarts and catalog changes. `PLEX_TUNER_COUNT` (default 4) limits
-  simultaneous streams. See `docs/PLEX.md`.
-
-### Fixed
-
-- Multi-View reads its member channels over HTTPS when `JELLYBALL_TLS=1`.
-
 ## [3.2.2] - 2026-11-07
 
 ### Fixed
