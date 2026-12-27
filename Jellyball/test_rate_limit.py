@@ -33,13 +33,13 @@ class RateLimitMiddlewareTests(unittest.TestCase):
         self.addCleanup(self._patcher.stop)
         self.middleware = _FastRules(_ok_app)
 
-    def _call(self, path="/limited", ip="1.2.3.4"):
+    def _call(self, path="/limited", ip="1.2.3.4", headers=()):
         scope = {
             "type": "http",
             "http_version": "1.1",
             "method": "GET",
             "path": path,
-            "headers": [],
+            "headers": list(headers),
             "client": (ip, 12345),
         }
         messages = []
@@ -80,6 +80,20 @@ class RateLimitMiddlewareTests(unittest.TestCase):
         status, headers = self._call()
         self.assertEqual(status, 429)
         self.assertIn("retry-after", headers)
+
+    def test_our_own_ffmpeg_is_not_limited_but_a_local_proxy_is(self):
+        """Every Plex tune and Multi-View member reads /stream/ from loopback."""
+        class StreamRules(main.RateLimitMiddleware):
+            RULES = (("/stream/", 2, 1.0), ("/rescrape/", 2, 1.0))
+
+        self.middleware = StreamRules(_ok_app)
+        internal = [self._call(path="/stream/a.m3u8", ip="127.0.0.1")[0] for _ in range(5)]
+        self.assertEqual(internal, [200] * 5)
+        proxied = [self._call(path="/stream/a.m3u8", ip="127.0.0.1",
+                              headers=[(b"x-forwarded-for", b"203.0.113.7")])[0] for _ in range(3)]
+        self.assertEqual(proxied, [200, 200, 429])
+        other = [self._call(path="/rescrape/a", ip="127.0.0.1")[0] for _ in range(3)]
+        self.assertEqual(other, [200, 200, 429])
 
     def test_bucket_refills_over_time(self):
         self._call()

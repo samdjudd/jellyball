@@ -434,6 +434,20 @@ class RateLimitMiddleware:
         # (rule_index, client_ip) -> [tokens, last_refill_monotonic]
         self._buckets: dict = {}
 
+    @staticmethod
+    def _is_internal(scope) -> bool:
+        """Jellyball's own ffmpeg (Plex tunes, Multi-View members) reading our
+        streams: they all share the loopback address, so one bucket for all of
+        them would cut off several viewers at once. A local reverse proxy is
+        also loopback, but it adds a forwarding header and stays limited."""
+        if not (scope.get("path") or "").startswith("/stream/"):
+            return False
+        client = scope.get("client")
+        if not client or client[0] not in ("127.0.0.1", "::1"):
+            return False
+        forwarded = {b"x-forwarded-for", b"x-real-ip", b"forwarded"}
+        return not any(name.lower() in forwarded for name, _ in scope.get("headers") or [])
+
     def _rule_for(self, path: str):
         for index, (prefix, _capacity, _refill) in enumerate(self.RULES):
             if path.startswith(prefix):
@@ -469,6 +483,9 @@ class RateLimitMiddleware:
             return
         rule_index = self._rule_for(scope.get("path") or "")
         if rule_index is None:
+            await self.app(scope, receive, send)
+            return
+        if self._is_internal(scope):
             await self.app(scope, receive, send)
             return
         client = scope.get("client")
