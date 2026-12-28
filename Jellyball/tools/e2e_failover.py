@@ -114,6 +114,8 @@ def main() -> int:
     parser.add_argument("--seconds", type=int, default=45)
     parser.add_argument("--kill-at", type=int, default=15)
     parser.add_argument("--keep", action="store_true", help="keep the scratch directory")
+    parser.add_argument("--plex", action="store_true",
+                        help="play the channel through the HDHomeRun tuner endpoint, as Plex does")
     args = parser.parse_args()
     ffmpeg = args.ffmpeg
     ffprobe = str(Path(ffmpeg).with_name("ffprobe.exe" if ffmpeg.lower().endswith(".exe") else "ffprobe"))
@@ -154,12 +156,15 @@ def main() -> int:
     }
 
     channel_url = f"http://127.0.0.1:{app_port}/stream/e2e.m3u8"
+    play_url = channel_url
+    if args.plex:
+        play_url = httpx.get(f"http://127.0.0.1:{app_port}/lineup.json").json()[0]["URL"]
     output = work / "out.ts"
     log_path = work / "ffmpeg.log"
-    print(f"playing {channel_url} for {args.seconds}s; killing origin A at {args.kill_at}s")
+    print(f"playing {play_url} for {args.seconds}s; killing origin A at {args.kill_at}s")
     with open(log_path, "w", encoding="utf-8") as log:
         player = subprocess.Popen([
-            ffmpeg, "-hide_banner", "-loglevel", "info", "-y", "-i", channel_url,
+            ffmpeg, "-hide_banner", "-loglevel", "info", "-y", "-i", play_url,
             "-map", "0:v:0", "-map", "0:a:0", "-c:v", "libx264", "-preset", "ultrafast",
             "-c:a", "aac", "-t", str(args.seconds), "-f", "mpegts", str(output),
         ], stdout=log, stderr=subprocess.STDOUT)
@@ -198,7 +203,13 @@ def main() -> int:
     print(f"playlist discontinuity: {saw_discontinuity}")
     print(f"'New stream' in log   : {new_stream}")
     print(f"session               : {snapshot}")
-    ok = duration >= args.seconds - 6 and not new_stream and saw_discontinuity and active == 1
+    tuner_released = True
+    if args.plex:
+        import plex_tuner
+        time.sleep(2)
+        tuner_released = not plex_tuner._Tune.active
+        print(f"tuner released        : {tuner_released}")
+    ok = tuner_released and duration >= args.seconds - 6 and not new_stream and saw_discontinuity and active == 1
     print("RESULT:", "PASS" if ok else "FAIL")
     if not ok or args.keep:
         print(f"kept {work} (ffmpeg log: {log_path})")

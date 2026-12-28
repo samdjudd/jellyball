@@ -103,6 +103,13 @@ launch and Jellyball silently falls back to HTTP-only stream extraction.
 More detail (recording, stale entries, `tvg-id` mapping) is in the
 [full documentation](Jellyball/README.md#jellyfin-setup).
 
+## Connect Plex
+
+Plex sees Jellyball as an HDHomeRun tuner (Plex Pass required). In **Settings →
+Live TV & DVR**, enter `http://<jellyball-host>:8000` as the tuner address and
+`http://<jellyball-host>:8000/plex/epg.xml` as the XMLTV guide. See
+[docs/PLEX.md](docs/PLEX.md), including how to run it on Unraid.
+
 ## Documentation
 
 | | |

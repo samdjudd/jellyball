@@ -64,6 +64,7 @@ prefers a normal one when available.
 | `placeholder.py` | The shared "No Signal" stream (one ffmpeg run started on demand). |
 | `multiview.py`, `ffmpeg_proc.py` | Grid compositing (NVENC/QSV/libx264), restart backoff, watchdog; ffmpeg discovery and child-process control. |
 | `epg.py` | `/playlist.m3u` and `/epg.xml` generation, including Multi-View programme composition. |
+| `plex_tuner.py` | HDHomeRun emulation for Plex: device and lineup JSON, saved channel numbers, the guide keyed by number, and one ffmpeg remux per tune. See [PLEX.md](PLEX.md). |
 | `alerts.py` | Discord/Telegram alerts and the debounced Jellyfin guide refresh. |
 | `jellyfin_client.py` | The Jellyfin REST client (guide refresh, version check). See [JELLYFIN.md](JELLYFIN.md). |
 | `security.py`, `network_safety.py` | Dashboard auth modes and lockout, CSRF origin middleware, HMAC signing of relay URLs; SSRF validation of upstream URLs. |
